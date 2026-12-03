@@ -10,3 +10,5 @@ m2cache/
 keystore/
 *.log
 resolve.log
+*.idsig
+*.apk

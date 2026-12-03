@@ -14,8 +14,8 @@ android {
         applicationId = "com.craftcaller.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "3.0.2"
+        versionCode = 6
+        versionName = "3.0.3"
 
         // Own lookup API (Retrofit) — not required; Firebase is the primary source.
         // Replace with your backend if you deploy one.
@@ -25,10 +25,19 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../../keystore/craftcaller-release.keystore")
-            storePassword = "craftcaller2026"
-            keyAlias = "craftcaller"
-            keyPassword = "craftcaller2026"
+            val localKs = file("../../keystore/craftcaller-release.keystore")
+            val sharedKs = file("/data/data/com.termux/files/home/artfiles/keystore/artraw-release.keystore")
+            if (localKs.exists()) {
+                storeFile = localKs
+                storePassword = "craftcaller2026"
+                keyAlias = "craftcaller"
+                keyPassword = "craftcaller2026"
+            } else if (sharedKs.exists()) {
+                storeFile = sharedKs
+                storePassword = System.getenv("ARTRAW_STORE_PASS") ?: "artraw123"
+                keyAlias = System.getenv("ARTRAW_KEY_ALIAS") ?: "artraw"
+                keyPassword = System.getenv("ARTRAW_KEY_PASS") ?: "artraw123"
+            }
             enableV1Signing = true
             enableV2Signing = true
         }
@@ -37,7 +46,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            val localKs = file("../../keystore/craftcaller-release.keystore")
+            val sharedKs = file("/data/data/com.termux/files/home/artfiles/keystore/artraw-release.keystore")
+            signingConfig = if (localKs.exists() || sharedKs.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -114,6 +125,9 @@ dependencies {
 
     // Correct phone-number normalization/parsing (Google libphonenumber, Apache-2.0)
     implementation("com.googlecode.libphonenumber:libphonenumber:8.13.50")
+
+    // Google AdMob (Banner, Interstitial, Rewarded)
+    implementation("com.google.android.gms:play-services-ads:23.3.0")
 
     // JVM unit tests (JUnit4) + Robolectric for Context-level checks.
     testImplementation("junit:junit:4.13.2")

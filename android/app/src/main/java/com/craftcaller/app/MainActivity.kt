@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.craftcaller.app.ads.AdMobBanner
 import com.craftcaller.app.ui.navigation.CraftNavGraph
 import com.craftcaller.app.ui.theme.Blue
 import com.craftcaller.app.ui.theme.BlueSoft
@@ -66,7 +67,14 @@ class MainActivity : ComponentActivity() {
                 })
             } else {
                 CraftCallerTheme {
-                    PermissionGate { CraftNavGraph() }
+                    PermissionGate {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                CraftNavGraph()
+                            }
+                            AdMobBanner()
+                        }
+                    }
                 }
             }
         }

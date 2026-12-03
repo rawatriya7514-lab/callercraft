@@ -2,6 +2,7 @@ package com.craftcaller.app
 
 import android.app.Application
 import android.util.Log
+import com.craftcaller.app.ads.AdManager
 import com.craftcaller.app.data.remote.FirebaseRepository
 import com.craftcaller.app.util.CrashReporter
 import com.craftcaller.app.util.Prefs
@@ -23,6 +24,7 @@ class CraftCallerApp : Application() {
         instance = this
         CrashReporter.install(this)
         prefs = Prefs(this)
+        AdManager.initialize(this)
 
         // Warm Firebase (defensive: placeholder google-services.json still parses).
         runCatching { FirebaseRepository }
